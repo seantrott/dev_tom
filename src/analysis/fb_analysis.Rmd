@@ -1440,7 +1440,7 @@ ggplot(df_summary_fb, aes(x = tokens_seen_numeric_mod, y = acc, color = model_sh
 # Situation Model -- Attention Check Results
 
 
-**TODO**: Unlike the original task, these aren't necessarily balanced; so differences in probability of start vs. end location, or which person, could also affect accuracy. Could check on this too.
+**TODO**: Unlike the original task, these aren't necessarily balanced; so differences in probability of start vs. end location, or which person, could also affect accuracy. Could check on this too. ?? I don't remember why this note was here--the 768 situation modeling items are made from the same 192 passages which balance start v. end, etc, just with 4 new critical query endings.  
 
 
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}
@@ -1609,7 +1609,8 @@ df_summ_attn %>%
   filter(stage == "stage1" | is.na(stage)) %>%
   filter(!model_shorthand %in% c("Pythia 14m",
                                  "Olmo 3 7b-Think",
-                                 "Olmo 3 32b-Think")) %>%
+                                 "Olmo 3 32b-Think",
+                                 "OLMo 2 7B")) %>%
   ggplot(aes(x = tokens_seen_numeric_mod,
              y = mean_accuracy,
              color = model_shorthand)) +
@@ -1717,7 +1718,8 @@ fb_and_attn_q1 <- bind_rows(
 #model_order <- c("Pythia 14m", "Pythia 1b", "Pythia 6.9b", "Pythia 12b", 
 #                 "Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b")
 
-model_order <- c("Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b")
+model_order <- c("Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b", "Olmo 2 32b",
+                 "Olmo 3 7b", "Olmo 3 32b")
 
 # Convert to factor with desired order
 fb_and_attn_q1 <- fb_and_attn_q1 %>%
@@ -1758,7 +1760,7 @@ fb_and_attn_q1 %>%
         legend.position="bottom") + 
   facet_wrap(~model_shorthand)
 
-
+# OLMO 2 13B
 fb_and_attn_q1 %>%
   filter(model_shorthand == "Olmo 2 13b") %>%
   filter(stage == "stage1" | is.na(stage)) %>%
@@ -1782,6 +1784,34 @@ fb_and_attn_q1 %>%
                                                   begin = 0.8, end = 0.15)) +
   theme(text = element_text(size = 15),
         legend.position="bottom") 
+
+
+# OLMO 2 32B - TODO: check the fb trace that is plotting, i don't think it's right!
+fb_and_attn_q1 %>%
+  filter(model_shorthand == "Olmo 2 32b") %>%
+  filter(stage == "stage1" | is.na(stage)) %>%
+  ggplot(aes(x = tokens_seen_numeric_mod,
+             y = mean_accuracy,
+             color = task_type)) +
+  geom_line(size = 1,
+             alpha = .5) +
+  geom_hline(yintercept = .5, linetype = "dashed",
+             size = 1, alpha = .8) + 
+  scale_x_log10() +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+       subtitle = subtitle_text_1,
+       x = "Tokens Seen",
+       y = "Accuracy",
+       color = "",
+       shape = "") +
+  theme_minimal() +
+  scale_color_manual(values = viridisLite::viridis(2, option = "mako", 
+                                                  begin = 0.8, end = 0.15)) +
+  theme(text = element_text(size = 15),
+        legend.position="bottom") 
+
+
 
 
 ## ====== ====== ====== ====== ====== 
