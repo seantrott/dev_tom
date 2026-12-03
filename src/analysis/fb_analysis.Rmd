@@ -486,7 +486,6 @@ df_ridge %>%
   filter(step > 0) %>%
   ggplot(aes(x = tokens_seen_numeric_mod, 
              y = y, group = line_id, color = stage)) +
-  #geom_hline(aes(yintercept = row), color = "grey90") + 
   geom_hline(data = chance,
                aes(yintercept = y_chance), 
                inherit.aes = FALSE,
@@ -1084,21 +1083,6 @@ ggcoef_model(mod_full, significance = 0.001)  # handles everything automatically
 ```
 
 
-
-## Getting Final Accuracies
-```{r}
-
-# FINAL FB ACCURACY FOR LMs in Stage 1 Pretraining: 
-tmp <- df_summ_fb %>%
-  filter(step > 0) %>%
-  filter(stage == "stage1" | is.na(stage)) %>%
-  filter(!model_shorthand %in% c("Pythia 14m", 
-                                 "Olmo 3 7b-Think",
-                                 "Olmo 3 32b-Think"))
-
-```
-
-
 ## Finding Number of Tokens Seen for median accuracy
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}
 # Find the tokens seen for Olmo 2 13b as the ramp in accuracy is taking place
@@ -1521,20 +1505,30 @@ df_attn_check = df_attn_check %>%
   mutate(model_family = case_when(
     model_shorthand %in% c("Pythia 14m", "Pythia 1b", 
                            "Pythia 6.9b", "Pythia 12b") ~ "Pythia",
-    model_shorthand %in% c("Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b",
-                           "Olmo 2 32b") ~ "Olmo 2",
-    model_shorthand %in% c("Olmo 3 32b", "Olmo 3 7b",
+    model_shorthand %in% c("OLMO 2 1B", "OLMO 2 7B", "OLMo 2 7B", "OLMO 2 13B",
+                           "OLMO 2 32B") ~ "Olmo 2",
+    model_shorthand %in% c("Olmo 3 32b", "OLMO 3 7B",
                            "Olmo 3 7b-Think", 
                            "Olmo 3 32b-Think") ~ "Olmo 3"),
     training_type = case_when(
       model_shorthand %in% c("Pythia 14m", "Pythia 1b", 
                            "Pythia 6.9b", "Pythia 12b",
-                           "Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b",
-                           "Olmo 2 32b","Olmo 3 32b", 
-                           "Olmo 3 7b") ~ "Pretraining",
+                           "OLMO 2 1B", 
+                           "OLMO 2 7B", "OLMo 2 7B", 
+                           "OLMO 2 13B",
+                           "OLMO 2 32B", 
+                           "OLMO 3 7B",
+                           "OLMO 3 32B") ~ "Pretraining",
       model_shorthand %in% c("Olmo 3 7b-Think", 
                            "Olmo 3 32b-Think") ~ "Postraining"
   ))
+
+# Standardize naming in case of more than one naming convention for a model
+df_attn_check <- df_attn_check %>%
+  mutate(model_shorthand = str_replace(model_shorthand, "OLMo", "OLMO")) %>%
+  mutate(model_shorthand = str_replace(model_shorthand, "B$", "b")) %>%
+  mutate(model_shorthand = str_replace(model_shorthand, "OLMO", "Olmo"))
+
 
 
 length(unique(df_attn_check$model_id))
@@ -1609,8 +1603,7 @@ df_summ_attn %>%
   filter(stage == "stage1" | is.na(stage)) %>%
   filter(!model_shorthand %in% c("Pythia 14m",
                                  "Olmo 3 7b-Think",
-                                 "Olmo 3 32b-Think",
-                                 "OLMo 2 7B")) %>%
+                                 "Olmo 3 32b-Think")) %>%
   ggplot(aes(x = tokens_seen_numeric_mod,
              y = mean_accuracy,
              color = model_shorthand)) +
@@ -1712,7 +1705,7 @@ fb_and_attn_q1 <- bind_rows(
     filter(question_id == 1) %>%
     mutate(task_type = "situation model 1")) %>%
     mutate(model_shorthand = str_replace(model_shorthand, "B$", "b")) %>%
-    mutate(model_shorthand = str_replace(model_shorthand, "OLMO", "Olmo"))
+    mutate(model_shorthand = str_replace(model_shorthand, "OLMO", "Olmo")) 
 
 # Define your desired order
 #model_order <- c("Pythia 14m", "Pythia 1b", "Pythia 6.9b", "Pythia 12b", 
@@ -1749,7 +1742,7 @@ fb_and_attn_q1 %>%
   scale_y_continuous(limits = c(0, 1)) +
   labs(title = "Development of Situation Model",
        subtitle = subtitle_text_1,
-       x = "Tokens Seen",
+       x = "Number of Tokens Seen (log)",
        y = "Accuracy",
        color = "",
        shape = "") +
