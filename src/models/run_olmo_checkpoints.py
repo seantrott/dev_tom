@@ -317,7 +317,11 @@ def main(model_path, revision = None, suffix=None):
             device_map="auto" #,
             # use_auth_token=True
             )
-    tokenizer = AutoTokenizer.from_pretrained(model_path)
+
+    if "SFT" or "Instruct" in model_path:
+        tokenizer = AutoTokenizer.from_pretrained("allenai/OLMo-2-0325-32B-Instruct")
+    else:
+        tokenizer = AutoTokenizer.from_pretrained(model_path)
 
 
     ### Load data
