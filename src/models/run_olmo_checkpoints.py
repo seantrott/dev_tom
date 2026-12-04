@@ -374,7 +374,7 @@ def main(model_path, revision = None, suffix=None):
         df_results['stage'] = stage
         df_results['ingredient'] = ingredient
 
-        if "Think" in model_path:
+        if "_" in step:
             df_results['step'] = int(step.replace("step_", "")) if step else None
         else:
             df_results['step'] = int(step.replace("step", "")) if step else None
