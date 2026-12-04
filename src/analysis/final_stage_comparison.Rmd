@@ -67,14 +67,17 @@ df_all_models = df_all_models %>%
 
 ```{r}
 ### Process data
+
+# TODO: need to make sure I disaggregate Olmo 2 and Olmo 3 7b and 32 
 # Create a clean stage label and ordering
 df_plot <- df_all_models %>%
   mutate(
-    # Identify model family (size)
+    # Identify model size to group stages into
     model_size = case_when(
       str_detect(model_shorthand, "1b") ~ "1B",
       str_detect(model_shorthand, "7b") ~ "7B",
-      str_detect(model_shorthand, "13b") ~ "13B"
+      str_detect(model_shorthand, "13b") ~ "13B",
+      str_detect(model_shorthand, "32b") ~ "32B"
     ),
     # Create clean stage labels for plotting
     stage_label = case_when(
@@ -83,6 +86,7 @@ df_plot <- df_all_models %>%
       is.na(stage) & str_detect(model_shorthand, "Sft") ~ "SFT",
       is.na(stage) & str_detect(model_shorthand, "Dpo") ~ "DPO",
       is.na(stage) & str_detect(model_shorthand, "Instruct") ~ "Instruct",
+      is.na(stage) & str_detect(model_shorthand, "Think") ~ "Think",
       # The base model (no stage, no SFT/DPO/Instruct suffix) = final pretrained
       TRUE ~ "Pretrained"
     )
@@ -90,7 +94,7 @@ df_plot <- df_all_models %>%
   # Set the stage ordering
   mutate(
     stage_label = factor(stage_label, levels = c(
-      "Stage 1", "Stage 2", "Pretrained", "SFT", "DPO", "Instruct"
+      "Stage 1", "Stage 2", "Pretrained", "SFT", "DPO", "Instruct", "Think"
     ))
   )
 
@@ -110,7 +114,7 @@ df_summary_lo <- df_plot %>%
     n = n(),
     .groups = "drop"
   ) %>%
-  mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B")))
+  mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B", "32B")))
 
 ggplot(df_summary_lo, aes(x = stage_label, y = mean_lo,
                            color = condition, group = condition)) +
