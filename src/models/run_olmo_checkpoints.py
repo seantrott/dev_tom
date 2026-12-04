@@ -28,7 +28,7 @@ _vocab_cache = {}
 
 
 
-MODELS = {
+#MODELS = {
     ### OLMo
     #"EleutherAI/pythia-14m": "Pythia 14m",
     #"EleutherAI/pythia-1b": "Pythia 1B",
@@ -42,9 +42,9 @@ MODELS = {
     #"allenai/Olmo-3-1125-32B": "OLMO 3 32B", #base model
     #"allenai/Olmo-3.1-32B-Think": "OLMO 3.1 32B-Think", 
     #"allenai/Olmo-3-1025-7B": "OLMO 3 7B", #base model
-}
+#}
 
-#MODELS = {
+MODELS = {
     ### OLMo
   #  'allenai/OLMo-2-1124-7B': 'OLMo 2 7B',
   #  'allenai/OLMo-2-1124-7B-SFT': 'OLMo 2 7B SFT',
@@ -71,7 +71,7 @@ MODELS = {
    'allenai/Olmo-3-32B-Think-SFT': "OLMO 3 32B Think-SFT",
    'allenai/Olmo-3-32B-Think-DPO': "OLMO 3 32B Think-DPO",
    'allenai/Olmo-3-32B-Think': "OLMO 3 32B-Think"
-#}
+}
 
 EXCLUDE_PATTERNS = [re.compile(r"-from-2T-ckpt$")] # rm these from the Olmo 3 7b run (error: different architecture apparently)
 
