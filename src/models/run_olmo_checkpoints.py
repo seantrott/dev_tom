@@ -374,7 +374,7 @@ def main(model_path, revision = None, suffix=None):
         df_results['stage'] = stage
         df_results['ingredient'] = ingredient
 
-        if "DPO" in model_path:
+        if (step) and ("_" not in step):
             df_results['step'] = int(step.replace("step", "")) if step else None
         elif "_" in step:
             df_results['step'] = int(step.replace("step_", "")) if step else None
