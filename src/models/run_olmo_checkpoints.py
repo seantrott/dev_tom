@@ -55,22 +55,22 @@ MODELS = {
    # 'allenai/OLMo-2-1124-13B-DPO': 'OLMo 2 13B DPO', 
    # 'allenai/OLMo-2-1124-13B-Instruct': 'OLMO 2 13B Instruct',
   #  'allenai/OLMo-2-0325-32B': 'OLMO 2 32B',
-    'allenai/OLMo-2-0325-32B-SFT': 'OLMO 2 32B SFT', 
-    'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
-    'allenai/OLMo-2-0325-32B-DPO': 'OLMO 2 32B DPO',
+  'allenai/OLMo-2-0325-32B-SFT': 'OLMO 2 32B SFT', 
+  'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
+  'allenai/OLMo-2-0325-32B-DPO': 'OLMO 2 32B DPO',
    # 'allenai/OLMo-2-0425-1B': 'OLMO 2 1B',
    # 'allenai/OLMo-2-0425-1B-SFT': 'OLMO 2 1B SFT',
    # 'allenai/OLMo-2-0425-1B-DPO': 'OLMO 2 1B DPO',
    # 'allenai/OLMo-2-0425-1B-Instruct': 'OLMO 2 1B Instruct',
-    'allenai/Olmo-3-7B-Instruct': 'OLMO 3 7B Instruct', #HF table: final (RLVR)
-    'allenai/Olmo-3-7B-Think-SFT': 'OLMO 3 7B Think-SFT',
-    'allenai/Olmo-3-7B-Instruct-SFT': 'OLMO 3 7B Instruct-SFT', 
-    'allenai/Olmo-3-7B-Instruct-DPO': 'OLMO 3 7B Instruct-DPO',
-    'allenai/Olmo-3-7B-Think-DPO': 'OLMO 3 7B Think-DPO',
-    'allenai/Olmo-3-7B-Think': "OLMO 3 7B-Think",
-    'allenai/Olmo-3-32B-Think-SFT': "OLMO 3 32B Think-SFT",
-    'allenai/Olmo-3-32B-Think-DPO': "OLMO 3 32B Think-DPO",
-    'allenai/Olmo-3-32B-Think': "OLMO 3 32B-Think"
+   'allenai/Olmo-3-7B-Instruct': 'OLMO 3 7B Instruct', #HF table: final (RLVR)
+   'allenai/Olmo-3-7B-Think-SFT': 'OLMO 3 7B Think-SFT',
+   'allenai/Olmo-3-7B-Instruct-SFT': 'OLMO 3 7B Instruct-SFT', 
+   'allenai/Olmo-3-7B-Instruct-DPO': 'OLMO 3 7B Instruct-DPO',
+   'allenai/Olmo-3-7B-Think-DPO': 'OLMO 3 7B Think-DPO',
+   'allenai/Olmo-3-7B-Think': "OLMO 3 7B-Think",
+   'allenai/Olmo-3-32B-Think-SFT': "OLMO 3 32B Think-SFT",
+   'allenai/Olmo-3-32B-Think-DPO': "OLMO 3 32B Think-DPO",
+   'allenai/Olmo-3-32B-Think': "OLMO 3 32B-Think"
 #}
 
 EXCLUDE_PATTERNS = [re.compile(r"-from-2T-ckpt$")] # rm these from the Olmo 3 7b run (error: different architecture apparently)
