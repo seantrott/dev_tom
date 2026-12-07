@@ -115,19 +115,38 @@ df_all_models_fb = df_all_models_fb %>%
   mutate(model_family = case_when(
     model_shorthand %in% c("Pythia 14m", "Pythia 1b", 
                            "Pythia 6.9b", "Pythia 12b") ~ "Pythia",
-    model_shorthand %in% c("Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b",
-                           "Olmo 2 32b") ~ "Olmo 2",
+    model_shorthand %in% c("Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b", "Olmo 2 32b", 
+                           "Olmo 2 32b Dpo",
+                           "Olmo 2 32b Instruct",
+                           "Olmo 2 32b Sft") ~ "Olmo 2",
     model_shorthand %in% c("Olmo 3 32b", "Olmo 3 7b",
+                           "Olmo 3 7b Instruct",
+                           "Olmo 3 7b Instruct-Dpo",
+                           "Olmo 3 7b Instruct-Sft",
                            "Olmo 3 7b-Think", 
-                           "Olmo 3 32b-Think") ~ "Olmo 3"),
+                           "Olmo 3 7b Think-Dpo",
+                           "Olmo 3 7b Think-Sft",
+                           "Olmo 3 32b-Think",
+                           "Olmo 3 32b Think-Dpo",
+                           "Olmo 3 32b Think-Sft") ~ "Olmo 3"),
     training_type = case_when(
       model_shorthand %in% c("Pythia 14m", "Pythia 1b", 
                            "Pythia 6.9b", "Pythia 12b",
                            "Olmo 2 1b", "Olmo 2 7b", "Olmo 2 13b",
                            "Olmo 2 32b","Olmo 3 32b", 
                            "Olmo 3 7b") ~ "Pretraining",
-      model_shorthand %in% c("Olmo 3 7b-Think", 
-                           "Olmo 3 32b-Think") ~ "Postraining"
+      model_shorthand %in% c("Olmo 2 32b Dpo",
+                           "Olmo 2 32b Instruct",
+                           "Olmo 2 32b Sft", 
+                           "Olmo 3 7b Instruct",
+                           "Olmo 3 7b Instruct-Dpo",
+                           "Olmo 3 7b Instruct-Sft",
+                           "Olmo 3 7b-Think", 
+                           "Olmo 3 7b Think-Dpo",
+                           "Olmo 3 7b Think-Sft", 
+                           "Olmo 3 32b-Think",
+                           "Olmo 3 32b Think-Dpo",
+                           "Olmo 3 32b Think-Sft") ~ "Postraining"
   ))
 
 length(unique(df_tmp$model_id))
@@ -196,12 +215,16 @@ tmp <- df_all_models_fb %>%
 
 
 
-## Accuracy metric
+## False Belief Accuracies During Pretraining
 
 
 
 
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}
+# Select only models at their Pretraining stages for now
+df_all_models_fb <- df_all_models_fb %>% 
+  filter(training_type == "Pretraining")
+
 df_all_models_fb = df_all_models_fb %>%
   mutate(correct = case_when(
     condition == "False Belief" & log_odds > 0 ~ TRUE,
@@ -300,7 +323,7 @@ family_mid <- sapply(family_pal, function(endpoints) {
   colorRampPalette(endpoints)(3)[2]
 })
 
-
+# PAPER FIGURE
 ggplot(pretraining_acc_fb, aes(x = n_params_approx, y = mean_accuracy)) +
   geom_line(aes(group = model_shorthand), alpha = 0.3, color = "gray") +
   geom_point(alpha = 0.3, size = 1, color = "gray") +
@@ -323,7 +346,7 @@ ggplot(pretraining_acc_fb, aes(x = n_params_approx, y = mean_accuracy)) +
   theme(text = element_text(size = 15),
         legend.position = "bottom")
 
-## PAPER FIGURE: filter out the Pythia-14M, since it doesn't add much? 
+## filter out the Pythia-14M, since it doesn't add much? 
 final_accuracy_exclude14m <- final_accuracy %>%
   filter(model_shorthand != "Pythia 14m")
 df_summ_fb %>%
@@ -350,7 +373,7 @@ df_summ_fb %>%
   theme(text = element_text(size = 15),
         legend.position="bottom")
 
-
+# Old figure: data exploration
 df_summ_fb %>%
   mutate(step_modded = step + 1) %>%
   filter(step > 0) %>%
@@ -379,7 +402,7 @@ df_summ_fb %>%
         legend.position="bottom") +
   facet_wrap(~stage)
 
-# With step 0
+# Old figure: With step 0
 df_summ_fb %>%
   #filter(step > 0) %>%
   ggplot(aes(x = tokens_seen_numeric_mod,
@@ -403,7 +426,7 @@ df_summ_fb %>%
         legend.position="bottom") +
   facet_wrap(~stage)
 
-# Without step 0
+# Old figure: Without step 0
 df_summ_fb %>%
   filter(step > 0) %>%
   ggplot(aes(x = tokens_seen_numeric_mod,
@@ -506,7 +529,7 @@ df_ridge %>%
 # Another version, with stage 2 zoom-in: 
 olmo_models <- model_order[grepl("^Olmo", model_order)]
 
-chance_olmo <- chance %>% filter(family == "Olmo 2")
+chance_olmo <- chance %>% filter(family %in% c("Olmo 2", "Olmo 3"))
 
 df_ridge <- df_ridge %>%
   mutate(curve = if_else(stage == "stage2", as.character(ingredient), "stage1"))
