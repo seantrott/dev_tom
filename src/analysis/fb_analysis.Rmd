@@ -1359,63 +1359,7 @@ df_summ_fb %>%
 
 ```
 
-## Phase shift modeling
 
-Here, we predict the probability of a correct response over tokens seen, focusing on stage 1.
-
-### Using GAM
-
-```{r,echo=FALSE, warning=FALSE, message=FALSE}
-library(mgcv)
-library(dplyr)
-library(purrr)
-
-# Aggregate to get accuracy per checkpoint (helps GAM fit) for just Olmo stage1 & pythia
-df_summary_fb <- olmo_and_pythia %>%
-  filter(stage == "stage1" | is.na(stage)) %>%
-  group_by(model_shorthand, 
-           condition, 
-           knowledge_cue,
-           step,
-           tokens_seen_numeric_mod) %>%
-  summarise(acc = mean(correct), .groups = "drop") %>%
-  mutate(log_tokens = log10(tokens_seen_numeric_mod))
-
-
-# Fit a GAM for each model separately
-fits <- df_summary_fb %>%
-  group_split(model_shorthand) %>%
-  set_names(map_chr(., ~ unique(.$model_shorthand))) %>%
-  map(~ gam(acc ~ s(tokens_seen_numeric_mod, k = 10),
-            data = ., family = binomial(link = "logit")))  # logistic is natural for accuracy
-
-df_pred <- map2_df(fits, names(fits), function(mod, name) {
-  newdat <- data.frame(tokens_seen_numeric_mod = seq(min(df_summary_fb$tokens_seen_numeric_mod),
-                                        max(df_summary_fb$tokens_seen_numeric_mod),
-                                        length.out = 200))
-  newdat$acc_hat <- predict(mod, newdat, type = "response")
-  newdat$model_shorthand <- name
-  newdat
-})
-
-# PAPER FIGURE: plot of GAM fits for each model
-ggplot(df_summary_fb, aes(x = tokens_seen_numeric_mod, y = acc, color = model_shorthand)) +
-  geom_point(alpha = 0.3) +
-  geom_line(data = df_pred, aes(y = acc_hat), size = 1.2) +
-  scale_color_manual(values = viridisLite::viridis(7, option = "mako", 
-                                                  begin = 0.8, end = 0.15)) +
-  scale_x_log10(labels = scales::comma_format()) +
-  labs(
-    title = "Development of False Belief Task Performance",
-    x = "Number of Tokens Seen (log scale)",
-    y = "Accuracy"
-  ) +
-  theme_minimal()
-
-
-
-### TODO: Identify inflection points
-```
 
 
 # Situation Model -- Attention Check Results
@@ -2598,4 +2542,64 @@ df_summ %>%
 
 
 
+```
+
+## Old visualizations/analyses
+
+## Phase shift modeling
+
+Here, we predict the probability of a correct response over tokens seen, focusing on stage 1.
+
+### Using GAM
+
+```{r,echo=FALSE, warning=FALSE, message=FALSE}
+library(mgcv)
+library(dplyr)
+library(purrr)
+
+# Aggregate to get accuracy per checkpoint (helps GAM fit) for just Olmo stage1 & pythia
+df_summary_fb <- olmo_and_pythia %>%
+  filter(stage == "stage1" | is.na(stage)) %>%
+  group_by(model_shorthand, 
+           condition, 
+           knowledge_cue,
+           step,
+           tokens_seen_numeric_mod) %>%
+  summarise(acc = mean(correct), .groups = "drop") %>%
+  mutate(log_tokens = log10(tokens_seen_numeric_mod))
+
+
+# Fit a GAM for each model separately
+fits <- df_summary_fb %>%
+  group_split(model_shorthand) %>%
+  set_names(map_chr(., ~ unique(.$model_shorthand))) %>%
+  map(~ gam(acc ~ s(tokens_seen_numeric_mod, k = 10),
+            data = ., family = binomial(link = "logit")))  # logistic is natural for accuracy
+
+df_pred <- map2_df(fits, names(fits), function(mod, name) {
+  newdat <- data.frame(tokens_seen_numeric_mod = seq(min(df_summary_fb$tokens_seen_numeric_mod),
+                                        max(df_summary_fb$tokens_seen_numeric_mod),
+                                        length.out = 200))
+  newdat$acc_hat <- predict(mod, newdat, type = "response")
+  newdat$model_shorthand <- name
+  newdat
+})
+
+# PAPER FIGURE: plot of GAM fits for each model
+ggplot(df_summary_fb, aes(x = tokens_seen_numeric_mod, y = acc, color = model_shorthand)) +
+  geom_point(alpha = 0.3) +
+  geom_line(data = df_pred, aes(y = acc_hat), size = 1.2) +
+  scale_color_manual(values = viridisLite::viridis(7, option = "mako", 
+                                                  begin = 0.8, end = 0.15)) +
+  scale_x_log10(labels = scales::comma_format()) +
+  labs(
+    title = "Development of False Belief Task Performance",
+    x = "Number of Tokens Seen (log scale)",
+    y = "Accuracy"
+  ) +
+  theme_minimal()
+
+
+
+### TODO: Identify inflection points
 ```

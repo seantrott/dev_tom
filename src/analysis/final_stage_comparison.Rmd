@@ -79,6 +79,11 @@ df_plot <- df_all_models %>%
       str_detect(model_shorthand, "13b") ~ "13B",
       str_detect(model_shorthand, "32b") ~ "32B"
     ),
+    # Organize models by their family
+    model_family = case_when(
+      str_detect(model_shorthand, "Olmo 2") ~ "Olmo 2",
+      str_detect(model_shorthand, "Olmo 3") ~ "Olmo 3"
+    ),
     # Create clean stage labels for plotting
     stage_label = case_when(
       stage == "stage1" ~ "Stage 1",
@@ -107,7 +112,7 @@ df_plot <- df_all_models %>%
 
 ```{r log_odds}
 df_summary_lo <- df_plot %>%
-  group_by(model_size, stage_label, condition, knowledge_cue) %>%
+  group_by(model_family, model_size, stage_label, condition, knowledge_cue) %>%
   summarise(
     mean_lo = mean(log_odds, na.rm = TRUE),
     se = sd(log_odds, na.rm = TRUE) / sqrt(n()),
@@ -116,21 +121,22 @@ df_summary_lo <- df_plot %>%
   ) %>%
   mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B", "32B")))
 
-ggplot(df_summary_lo, aes(x = stage_label, y = mean_lo,
-                           color = condition, group = condition)) +
+
+df_summary_lo %>%
+  ggplot(aes(x = stage_label, y = mean_lo,
+             color = condition, group = condition)) +
   geom_point(size = 2.5) +
   geom_line(linewidth = 0.7) +
   geom_errorbar(aes(ymin = mean_lo - 1.96 * se, ymax = mean_lo + 1.96 * se),
                 width = 0.15, linewidth = 0.4) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray50", linewidth = 0.4) +
-  facet_grid(knowledge_cue ~ model_size) +
-  scale_color_manual(values = viridisLite::viridis(2, option = "magma",
-                                                    begin = 0.8, end = 0.15)) +
+  facet_grid(knowledge_cue ~ model_family + model_size) +
+  scale_color_manual(values = c("False Belief" = "#ff71ce", "True Belief" = "#00667f")) +
   labs(
     x = "Training Stage",
     y = "Mean Log Odds",
     color = "Condition",
-    title = "Log Odds Across Training Stages by Knowledge Cue"
+    title = "Log Odds Across Training Stages by Belief State and Knowledge Cue"
   ) +
   theme_minimal(base_size = 13) +
   theme(
