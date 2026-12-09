@@ -65,7 +65,7 @@ MODELS = {
     #'allenai/OLMo-2-0425-1B': 'OLMO 2 1B',
     #'allenai/OLMo-2-0325-32B': 'OLMO 2 32B',
     #'allenai/OLMo-2-0325-32B-SFT': 'OLMO 2 32B SFT', 
-    'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
+    #'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
     'allenai/OLMo-2-0325-32B-DPO': 'OLMO 2 32B DPO',
     #'allenai/OLMo-2-0425-1B-SFT': 'OLMO 2 1B SFT',
     #'allenai/OLMo-2-0425-1B-DPO': 'OLMO 2 1B DPO',
