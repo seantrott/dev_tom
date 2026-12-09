@@ -67,41 +67,51 @@ df_all_models = df_all_models %>%
 
 ```{r}
 ### Process data
-
-# TODO: need to make sure I disaggregate Olmo 2 and Olmo 3 7b and 32 
-# Create a clean stage label and ordering
 df_plot <- df_all_models %>%
   mutate(
-    # Identify model size to group stages into
     model_size = case_when(
-      str_detect(model_shorthand, "1b") ~ "1B",
-      str_detect(model_shorthand, "7b") ~ "7B",
+      str_detect(model_shorthand, "1b")  ~ "1B",
+      str_detect(model_shorthand, "7b")  ~ "7B",
       str_detect(model_shorthand, "13b") ~ "13B",
       str_detect(model_shorthand, "32b") ~ "32B"
     ),
-    # Organize models by their family
     model_family = case_when(
       str_detect(model_shorthand, "Olmo 2") ~ "Olmo 2",
       str_detect(model_shorthand, "Olmo 3") ~ "Olmo 3"
     ),
-    # Create clean stage labels for plotting
     stage_label = case_when(
       stage == "stage1" ~ "Stage 1",
       stage == "stage2" ~ "Stage 2",
-      is.na(stage) & str_detect(model_shorthand, "Sft") ~ "SFT",
-      is.na(stage) & str_detect(model_shorthand, "Dpo") ~ "DPO",
-      is.na(stage) & str_detect(model_shorthand, "Instruct") ~ "Instruct",
+
+      # Think-specific labels FIRST, so they win over the generic ones
+      is.na(stage) & str_detect(model_shorthand, "Think") &
+        str_detect(model_shorthand, "Sft")      ~ "Think-SFT",
+      is.na(stage) & str_detect(model_shorthand, "Think") &
+        str_detect(model_shorthand, "Dpo")      ~ "Think-DPO",
+      is.na(stage) & str_detect(model_shorthand, "Think") &
+        str_detect(model_shorthand, "Instruct") ~ "Think-Instruct",
       is.na(stage) & str_detect(model_shorthand, "Think") ~ "Think",
-      # The base model (no stage, no SFT/DPO/Instruct suffix) = final pretrained
+      is.na(stage) & str_detect(model_shorthand, "Instruct") &
+        str_detect(model_shorthand, "Dpo")      ~ "Instruct-DPO",
+      is.na(stage) & str_detect(model_shorthand, "Instruct") &
+        str_detect(model_shorthand, "Sft")      ~ "Instruct-SFT",
+
+      # Generic post-training labels
+      is.na(stage) & str_detect(model_shorthand, "Sft")      ~ "SFT",
+      is.na(stage) & str_detect(model_shorthand, "Dpo")      ~ "DPO",
+      is.na(stage) & str_detect(model_shorthand, "Instruct") ~ "Instruct",
+
       TRUE ~ "Pretrained"
-    )
-  ) %>%
-  # Set the stage ordering
-  mutate(
+    ),
     stage_label = factor(stage_label, levels = c(
-      "Stage 1", "Stage 2", "Pretrained", "SFT", "DPO", "Instruct", "Think"
+      "Stage 1", "Stage 2", "Pretrained",
+      "SFT", "DPO", "Instruct",
+      "Instruct-SFT", "Instruct-DPO",
+      "Think", "Think-SFT", "Think-DPO", "Think-Instruct"
     ))
-  )
+  ) %>%
+  # Drop anything that doesn't belong to a model family
+  filter(!is.na(model_family))
 
 ```
 
@@ -138,6 +148,8 @@ df_summary_lo %>%
     color = "Condition",
     title = "Log Odds Across Training Stages by Belief State and Knowledge Cue"
   ) +
+  facet_grid(knowledge_cue ~ model_family + model_size,
+           scales = "free_x", space = "free_x") + 
   theme_minimal(base_size = 13) +
   theme(
     axis.text.x = element_text(angle = 35, hjust = 1),
