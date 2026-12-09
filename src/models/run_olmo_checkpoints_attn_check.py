@@ -56,8 +56,8 @@ MODELS = {
     #'allenai/OLMo-2-1124-7B': 'OLMo 2 7B',
     #"allenai/Olmo-3-1025-7B": "OLMO 3 7B",
     #'allenai/OLMo-2-1124-7B-SFT': 'OLMo 2 7B SFT',
-    'allenai/OLMo-2-1124-7B-DPO': 'OLMo 2 7B DPO',
-    'allenai/OLMo-2-1124-7B-Instruct': 'OLMO 2 7B Instruct', 
+    #'allenai/OLMo-2-1124-7B-DPO': 'OLMo 2 7B DPO',
+    #'allenai/OLMo-2-1124-7B-Instruct': 'OLMO 2 7B Instruct', 
     #'allenai/OLMo-2-1124-13B': 'OLMO 2 13B',
     #'allenai/OLMo-2-1124-13B-SFT': 'OLMO 2 13B SFT', 
     'allenai/OLMo-2-1124-13B-DPO': 'OLMo 2 13B DPO', 
@@ -477,13 +477,12 @@ def main(model_path: str, summary: bool = False, revision: str = None, suffix: s
         
         out['tokens_seen'] = tokens.replace("tokens", "") if tokens else None
 
-        if "-main" in filename:
+        if "main" in revision:
             out['step'] = int(step.replace("step", "")) if step else None
         elif "_" in step:
             out['step'] = int(step.replace("step_", "")) if step else None
         else:
             out['step'] = int(step.replace("step", "")) if step else None
-
 
     else:
         out['stage'] = None
