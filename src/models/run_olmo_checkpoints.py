@@ -27,10 +27,6 @@ _weights_cache = {}
 _vocab_cache = {}
 
 
-# Set this to 0 if you want to get training checkpoints 
-# Set this to 1 if you just want to run the 'main' revision
-JUST_MAIN = 1
-
 
 
 #MODELS = {
@@ -67,12 +63,14 @@ MODELS = {
    # 'allenai/OLMo-2-0425-1B-SFT': 'OLMO 2 1B SFT',
    # 'allenai/OLMo-2-0425-1B-DPO': 'OLMO 2 1B DPO',
    # 'allenai/OLMo-2-0425-1B-Instruct': 'OLMO 2 1B Instruct',
+   "allenai/Olmo-3-1025-7B": "OLMO 3 7B",
    #'allenai/Olmo-3-7B-Instruct': 'OLMO 3 7B Instruct', #HF table: final (RLVR)
    #'allenai/Olmo-3-7B-Think-SFT': 'OLMO 3 7B Think-SFT',
    #'allenai/Olmo-3-7B-Instruct-SFT': 'OLMO 3 7B Instruct-SFT', 
    #'allenai/Olmo-3-7B-Instruct-DPO': 'OLMO 3 7B Instruct-DPO',
    #'allenai/Olmo-3-7B-Think-DPO': 'OLMO 3 7B Think-DPO',
    #'allenai/Olmo-3-7B-Think': "OLMO 3 7B-Think",
+   "allenai/Olmo-3-1125-32B": "OLMO 3 32B",
    #'allenai/Olmo-3-32B-Think-SFT': "OLMO 3 32B Think-SFT",
    #'allenai/Olmo-3-32B-Think-DPO': "OLMO 3 32B Think-DPO",
    #'allenai/Olmo-3-32B-Think': "OLMO 3 32B-Think"
@@ -80,6 +78,9 @@ MODELS = {
 
 EXCLUDE_PATTERNS = [re.compile(r"-from-2T-ckpt$")] # rm these from the Olmo 3 7b run (error: different architecture apparently)
 
+# Set this to 0 if you want to get training checkpoints 
+# Set this to 1 if you just want to run the 'main' revision
+JUST_MAIN = 1
 
 def get_config_vocab_size(model_path: str, revision: str):
     """vocab_size from a revision's config.json (cached), or None if unavailable.
@@ -470,7 +471,7 @@ if __name__ == "__main__":
                 # Skip this checkpoint's analysis if you've already run it before
                 #print("Checking if we've already run this analysis...")
                 if os.path.exists(os.path.join(savepath,filename)):
-                    #print("Already run this model for this checkpoint.")
+                    print("Already run this model for this checkpoint.")
                     continue
         
                 main(model_path=model_path,
