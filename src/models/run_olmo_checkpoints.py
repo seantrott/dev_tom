@@ -27,6 +27,11 @@ _weights_cache = {}
 _vocab_cache = {}
 
 
+# Set this to 0 if you want to get training checkpoints 
+# Set this to 1 if you just want to run the 'main' revision
+JUST_MAIN = 1
+
+
 
 #MODELS = {
     ### OLMo
@@ -54,23 +59,23 @@ MODELS = {
 #    'allenai/OLMo-2-1124-13B-SFT': 'OLMO 2 13B SFT', 
    # 'allenai/OLMo-2-1124-13B-DPO': 'OLMo 2 13B DPO', 
    # 'allenai/OLMo-2-1124-13B-Instruct': 'OLMO 2 13B Instruct',
-  #  'allenai/OLMo-2-0325-32B': 'OLMO 2 32B',
-  'allenai/OLMo-2-0325-32B-SFT': 'OLMO 2 32B SFT', 
-  'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
-  'allenai/OLMo-2-0325-32B-DPO': 'OLMO 2 32B DPO',
+    'allenai/OLMo-2-0325-32B': 'OLMO 2 32B',
+  #'allenai/OLMo-2-0325-32B-SFT': 'OLMO 2 32B SFT', 
+  #'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
+  #'allenai/OLMo-2-0325-32B-DPO': 'OLMO 2 32B DPO',
    # 'allenai/OLMo-2-0425-1B': 'OLMO 2 1B',
    # 'allenai/OLMo-2-0425-1B-SFT': 'OLMO 2 1B SFT',
    # 'allenai/OLMo-2-0425-1B-DPO': 'OLMO 2 1B DPO',
    # 'allenai/OLMo-2-0425-1B-Instruct': 'OLMO 2 1B Instruct',
-   'allenai/Olmo-3-7B-Instruct': 'OLMO 3 7B Instruct', #HF table: final (RLVR)
-   'allenai/Olmo-3-7B-Think-SFT': 'OLMO 3 7B Think-SFT',
-   'allenai/Olmo-3-7B-Instruct-SFT': 'OLMO 3 7B Instruct-SFT', 
-   'allenai/Olmo-3-7B-Instruct-DPO': 'OLMO 3 7B Instruct-DPO',
-   'allenai/Olmo-3-7B-Think-DPO': 'OLMO 3 7B Think-DPO',
-   'allenai/Olmo-3-7B-Think': "OLMO 3 7B-Think",
-   'allenai/Olmo-3-32B-Think-SFT': "OLMO 3 32B Think-SFT",
-   'allenai/Olmo-3-32B-Think-DPO': "OLMO 3 32B Think-DPO",
-   'allenai/Olmo-3-32B-Think': "OLMO 3 32B-Think"
+   #'allenai/Olmo-3-7B-Instruct': 'OLMO 3 7B Instruct', #HF table: final (RLVR)
+   #'allenai/Olmo-3-7B-Think-SFT': 'OLMO 3 7B Think-SFT',
+   #'allenai/Olmo-3-7B-Instruct-SFT': 'OLMO 3 7B Instruct-SFT', 
+   #'allenai/Olmo-3-7B-Instruct-DPO': 'OLMO 3 7B Instruct-DPO',
+   #'allenai/Olmo-3-7B-Think-DPO': 'OLMO 3 7B Think-DPO',
+   #'allenai/Olmo-3-7B-Think': "OLMO 3 7B-Think",
+   #'allenai/Olmo-3-32B-Think-SFT': "OLMO 3 32B Think-SFT",
+   #'allenai/Olmo-3-32B-Think-DPO': "OLMO 3 32B Think-DPO",
+   #'allenai/Olmo-3-32B-Think': "OLMO 3 32B-Think"
 }
 
 EXCLUDE_PATTERNS = [re.compile(r"-from-2T-ckpt$")] # rm these from the Olmo 3 7b run (error: different architecture apparently)
@@ -374,7 +379,7 @@ def main(model_path, revision = None, suffix=None):
         df_results['stage'] = stage
         df_results['ingredient'] = ingredient
 
-        if "-main" in filename:
+        if "-main" in revision:
             df_results['step'] = int(step.replace("step", "")) if step else None
         elif "_" in step:
             df_results['step'] = int(step.replace("step_", "")) if step else None
@@ -430,12 +435,19 @@ if __name__ == "__main__":
             if not all_revisions:
                 print(f"No usable checkpoints found for {model_path}, skipping.")
                 continue
-                    
-            revision_list, missing_weights_revisions = get_revision_list(model_path, all_revisions)
-            save_missing_weights(model_path, missing_weights_revisions, revision_list,
-                     out_dir="data/processed/fb_local")  
-        
+               
 
+            # If you just want to run the base model, select 'main' from all_revisions
+            if JUST_MAIN:
+
+                revision_list = [b for b in all_revisions if 'main' in b]
+
+            else:
+                revision_list, missing_weights_revisions = get_revision_list(model_path, all_revisions)
+                save_missing_weights(model_path, missing_weights_revisions, revision_list,
+                         out_dir="data/processed/fb_local")  
+            
+            
             #print(revision_list)
             #print(missing_weights_revisions)  # Add these to methods section if not empty!
         

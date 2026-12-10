@@ -222,8 +222,15 @@ def main(model_path, revision = None, suffix=None):
 
         df_results['stage'] = stage
         df_results['ingredient'] = ingredient
-        df_results['step'] = int(step.replace("step", "")) if step else None
         df_results['tokens_seen'] = tokens.replace("tokens", "") if tokens else None
+
+        if "main" in revision:
+            out['step'] = int(step.replace("step", "")) if step else None
+        elif "_" in step:
+            out['step'] = int(step.replace("step_", "")) if step else None
+        else:
+            out['step'] = int(step.replace("step", "")) if step else None
+            
     else:
         df_results['stage'] = None
         df_results['ingredient'] = None

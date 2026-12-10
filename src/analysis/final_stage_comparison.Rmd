@@ -83,7 +83,7 @@ df_plot <- df_all_models %>%
       stage == "stage1" ~ "Stage 1",
       stage == "stage2" ~ "Stage 2",
 
-      # Think-specific labels FIRST, so they win over the generic ones
+      # Think-specific labels FIRST, so they get sorted before the generic ones
       is.na(stage) & str_detect(model_shorthand, "Think") &
         str_detect(model_shorthand, "Sft")      ~ "Think-SFT",
       is.na(stage) & str_detect(model_shorthand, "Think") &
