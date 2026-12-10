@@ -55,6 +55,7 @@ MODELS = {
 #    'allenai/OLMo-2-1124-13B-SFT': 'OLMO 2 13B SFT', 
    # 'allenai/OLMo-2-1124-13B-DPO': 'OLMo 2 13B DPO', 
    # 'allenai/OLMo-2-1124-13B-Instruct': 'OLMO 2 13B Instruct',
+   "allenai/Olmo-3-1025-7B": "OLMO 3 7B",
     'allenai/OLMo-2-0325-32B': 'OLMO 2 32B',
   #'allenai/OLMo-2-0325-32B-SFT': 'OLMO 2 32B SFT', 
   #'allenai/OLMo-2-0325-32B-Instruct': 'OLMO 2 32B Instruct',
@@ -63,7 +64,6 @@ MODELS = {
    # 'allenai/OLMo-2-0425-1B-SFT': 'OLMO 2 1B SFT',
    # 'allenai/OLMo-2-0425-1B-DPO': 'OLMO 2 1B DPO',
    # 'allenai/OLMo-2-0425-1B-Instruct': 'OLMO 2 1B Instruct',
-   "allenai/Olmo-3-1025-7B": "OLMO 3 7B",
    #'allenai/Olmo-3-7B-Instruct': 'OLMO 3 7B Instruct', #HF table: final (RLVR)
    #'allenai/Olmo-3-7B-Think-SFT': 'OLMO 3 7B Think-SFT',
    #'allenai/Olmo-3-7B-Instruct-SFT': 'OLMO 3 7B Instruct-SFT', 
@@ -380,7 +380,7 @@ def main(model_path, revision = None, suffix=None):
         df_results['stage'] = stage
         df_results['ingredient'] = ingredient
 
-        if "-main" in revision:
+        if "main" in revision:
             df_results['step'] = int(step.replace("step", "")) if step else None
         elif "_" in step:
             df_results['step'] = int(step.replace("step_", "")) if step else None
