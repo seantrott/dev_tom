@@ -101,7 +101,7 @@ df_plot <- df_all_models %>%
       is.na(stage) & str_detect(model_shorthand, "Dpo")      ~ "DPO",
       is.na(stage) & str_detect(model_shorthand, "Instruct") ~ "Instruct",
 
-      TRUE ~ "Pretrained"
+      TRUE ~ "Pretrained" # should grab the main/base model revisions
     ),
     stage_label = factor(stage_label, levels = c(
       "Stage 1", "Stage 2", "Pretrained",
@@ -140,7 +140,6 @@ df_summary_lo %>%
   geom_errorbar(aes(ymin = mean_lo - 1.96 * se, ymax = mean_lo + 1.96 * se),
                 width = 0.15, linewidth = 0.4) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "gray50", linewidth = 0.4) +
-  facet_grid(knowledge_cue ~ model_family + model_size) +
   scale_color_manual(values = c("False Belief" = "#ff71ce", "True Belief" = "#00667f")) +
   labs(
     x = "Training Stage",
@@ -165,7 +164,7 @@ df_summary_lo %>%
 
 ```{r accuracy}
 df_summary <- df_plot %>%
-  group_by(model_size, stage_label, condition) %>%
+  group_by(model_family, model_size, stage_label, condition) %>%
   summarise(
     accuracy = mean(correct, na.rm = TRUE),
     n = n(),
@@ -174,9 +173,10 @@ df_summary <- df_plot %>%
   )
  
 df_summary <- df_summary %>%
-  mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B")))
+  mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B", "32B")))
 
 
+# POSSIBLE PAPER FIGURE: Accuracy, collapsed across knowledge cue
 ggplot(df_summary, aes(x = stage_label, y = accuracy, 
                              color = condition, group = condition)) +
   geom_point(size = 3) +
@@ -184,7 +184,9 @@ ggplot(df_summary, aes(x = stage_label, y = accuracy,
   geom_errorbar(aes(ymin = accuracy - 1.96 * se, ymax = accuracy + 1.96 * se),
                 width = 0.15, linewidth = 0.5) +
   geom_hline(yintercept = 0.5, linetype = "dashed", color = "gray50", linewidth = 0.4) +
-  facet_wrap(~ model_size, nrow = 1) +
+  facet_grid(~ model_family + model_size,
+             scales = "free_x", space = "free_x") +
+  scale_color_manual(values = c("False Belief" = "#ff71ce", "True Belief" = "#00667f")) +
   scale_y_continuous(limits = c(0, 1), labels = scales::percent_format()) +
   labs(
     x = "Training Stage",
@@ -192,8 +194,6 @@ ggplot(df_summary, aes(x = stage_label, y = accuracy,
     color = "Condition",
     title = "False Belief Task Accuracy Training Stages"
   ) +
-  scale_color_manual(values = viridisLite::viridis(2, option = "magma", 
-                                                begin = 0.8, end = 0.15)) +
   theme_minimal(base_size = 13) +
   theme(
     axis.text.x = element_text(angle = 35, hjust = 1),
@@ -202,20 +202,16 @@ ggplot(df_summary, aes(x = stage_label, y = accuracy,
     strip.text = element_text(face = "bold", size = 13)
   )
 
-
-
- 
-
 ### Also showing by knowledge cue
 df_summary_acc <- df_plot %>%
-  group_by(model_size, stage_label, condition, knowledge_cue) %>%
+  group_by(model_family, model_size, stage_label, condition, knowledge_cue) %>%
   summarise(
     accuracy = mean(correct, na.rm = TRUE),
     n = n(),
     se = sqrt(accuracy * (1 - accuracy) / n),
     .groups = "drop"
   ) %>%
-  mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B")))
+  mutate(model_size = factor(model_size, levels = c("1B", "7B", "13B", "32B")))
 
 ggplot(df_summary_acc, aes(x = stage_label, y = accuracy,
                             color = condition, group = condition)) +
@@ -224,10 +220,11 @@ ggplot(df_summary_acc, aes(x = stage_label, y = accuracy,
   geom_errorbar(aes(ymin = accuracy - 1.96 * se, ymax = accuracy + 1.96 * se),
                 width = 0.15, linewidth = 0.4) +
   geom_hline(yintercept = 0.5, linetype = "dashed", color = "gray50", linewidth = 0.4) +
-  facet_grid(knowledge_cue ~ model_size) +
+  scale_color_manual(values = c("False Belief" = "#ff71ce", 
+                                "True Belief" = "#00667f")) +
+  facet_grid(knowledge_cue ~ model_size + model_family, 
+             scale = "free_x", space = "free_x") +
   scale_y_continuous(limits = c(0, 1), labels = scales::percent_format()) +
-  scale_color_manual(values = viridisLite::viridis(2, option = "magma",
-                                                    begin = 0.8, end = 0.15)) +
   labs(
     x = "Training Stage",
     y = "Accuracy",
